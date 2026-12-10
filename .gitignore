@@ -1,0 +1,39 @@
+# --- Secretos: NUNCA subir ---
+claves.dat
+.env
+*.key
+*.pem
+
+# --- Estado / configuración local ---
+estado_agente.json
+estado_avatar.json
+personalidad.json
+agente.pid
+opencode.json
+
+# --- Artefactos de ejecución ---
+__pycache__/
+*.pyc
+*.pyo
+audio_temporal_celeste/
+*.wav
+log_*.jsonl
+*.log
+
+# --- Build / IDE ---
+bin/
+obj/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# --- Python ---
+.venv/
+venv/
+env/
+
+# --- Carpetas internas del laboratorio ---
+_pruebas/
+_respaldos/
+.opencode/
