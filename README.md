@@ -1,16 +1,43 @@
 # Celeste.IA
 
-**Agente de IA personal para Windows** que monitorea tu equipo (CPU, RAM, temperatura, disco y GPU), conversa con **Gemini** y genera alertas de forma proactiva — con un **avatar 3D en Unity** que habla y cambia de expresión según el estado del sistema.
+**Un agente de IA que vive en tu PC, mira cómo va tu equipo y reacciona.**
 
-> Esta es una **selección curada para portafolio**: incluye la arquitectura completa documentada y una muestra representativa de código. Los módulos centrales (pipeline de prompts, function calling, memoria persistente y el puente con Unity) se describen pero no se publican.
+Celeste no es un chatbot más. Es una compañera virtual para Windows que **lee el estado real de tu máquina** (CPU, RAM, temperatura, disco y GPU) y lo usa para **hablarte, alertarte y hasta cambiar de cara**. Si tu equipo está tranquilo, habla relajada; si se satura, se avisa sola y acorta sus respuestas para no gastar tokens. Todo con un **avatar 3D en Unity** que reproduce su voz y expresa alegría, concentración o cansancio según lo que pase en tu sistema.
 
-## Qué hace
+> **Nota de portafolio:** este repo es una selección curada. Documenta la arquitectura completa e incluye una muestra representativa de código; los módulos centrales (pipeline de prompts, *function calling*, memoria persistente y el puente con Unity) se describen pero no se publican.
 
-- **Monitorea** CPU, RAM, temperatura, disco y GPU en tiempo real.
-- **Conversa** por CLI o por chat HTTP, usando Gemini a través del SDK de OpenAI.
-- **Alerta de forma proactiva** cuando detecta sobrecarga, sin que se lo pidan.
-- **Anime un avatar** en Unity: habla (audio) y expresa alegría / tristeza / diversión según el estado del sistema.
-- **Personalidad dinámica**: el tono y la longitud de las respuestas se ajustan a la carga del sistema (relajado → saturado) para ahorrar tokens.
+## La idea
+
+La mayoría de los asistentes de IA no saben nada de tu equipo. Celeste sí:
+
+- **Sabe cómo estás** → monitorea CPU, RAM, temperatura, disco y GPU en tiempo real.
+- **Te avisa antes de que colapse** → alertas proactivas cuando detecta sobrecarga, sin que se lo pidas.
+- **Se adapta a la situación** → ajusta el tono y la longitud de sus respuestas según la carga del sistema (relajado → equilibrado → saturado), ahorrando tokens cuando la máquina está al límite.
+- **Se nota en la cara** → un avatar en Unity que habla con su voz y cambia de expresión según el estado del sistema.
+
+## Qué compone el proyecto
+
+Celeste se arma en **cuatro capas** que hablan entre sí:
+
+### 1. El cerebro — `Cerebro.py`
+El punto de entrada y orquestador. Recibe un mensaje (por la CLI o por el chat HTTP de Unity), arma el prompt —rol + personalidad dinámica—, llama a **Gemini** a través del SDK de OpenAI y puede invocar **herramientas** (*function calling*) para leer el sistema, consultar archivos, etc. Además decide **cuándo hablar sin que se lo pidan** (alertas proactivas) y sintetiza la respuesta a voz.
+
+### 2. Los sentidos — `Monitoreo/`
+Módulos que leen el hardware: procesos (CPU/RAM), disco, GPU y temperatura. `Gestor_Consultas.py` orquesta las lecturas y dispara las alertas. Todo vuelve al cerebro para que sepa cómo está la máquina en cada momento.
+
+### 3. El carácter — `Sistema/` + `Ia_Core/`
+- **`Sistema/Personalidad.py`** → dos ejes que no se pisan: un *nivel* que se deriva de la carga del sistema (relajado / equilibrado / saturado) y un *rol social* (asistente, amigo, sirviente, buscador). De ahí sale el tono y la longitud de cada respuesta.
+- **`Ia_Core/`** → memoria persistente de estado, modos de operación y pipeline de eventos: Celeste recuerda qué pasó y mantiene coherencia entre sesiones.
+- **`Sistema/Herramientas.py`** → los esquemas y el despacho de las herramientas que el modelo puede invocar.
+- **`Sistema/`** aporta además la infraestructura: rutas estables (desarrollo vs `.exe`), instancia única, cifrado DPAPI de la API key y organización de archivos.
+
+### 4. El cuerpo — `VRM/` + Unity
+El puente que conecta a Celeste con su avatar:
+- **`VRM/Puente_unity.py`** → manda audio y expresiones por **UDP (39540)**.
+- **`VRM/Avatar_Cecilia.py`** → manda los *blendshapes* de la cara por **VMC/OSC (39539)**.
+- **`VRM/Servidor_Chat.py`** → levanta el chat **HTTP (8080)** que usa la UI de Unity.
+
+Del lado de Unity, tres scripts reciben eso: `ReceptorPython.cs` (escucha el UDP), `ControladorCeleste.cs` (arranca el backend, reproduce el audio y anima la cara) y `ChatUnity.cs` (envía tu mensaje al cerebro).
 
 ## Arquitectura
 
